@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PropertyCard from '@/components/PropertyCard';
 import FilterSidebar from '@/components/FilterSidebar';
 import PropertyModal from '@/components/PropertyModal';
 import { Button } from '@/components/ui/button';
 
+// TODO: Extract shared Property type to types/ in v2
 interface Property {
   id: number;
   title: string;
@@ -41,7 +42,8 @@ export default function Home() {
     type: 'all',
   });
 
-  const fetchProperties = async () => {
+  // TODO: Extract to custom hook or React Query in v2
+  const fetchProperties = useCallback(async () => {
     setIsLoading(true);
     const params = new URLSearchParams();
     if (filters.minPrice) params.append('minPrice', filters.minPrice);
@@ -57,14 +59,15 @@ export default function Home() {
       setTotalPages(data.totalPages);
     } catch (error) {
       console.error('Failed to fetch properties:', error);
+      // TODO: Add toast notification for errors
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [currentPage, filters]);
 
   useEffect(() => {
     fetchProperties();
-  }, [currentPage, filters]);
+  }, [fetchProperties]);
 
   const handleFilterChange = (key: keyof Filters, value: string) => {
     setFilters({ ...filters, [key]: value });
@@ -72,7 +75,6 @@ export default function Home() {
 
   const handleApplyFilters = () => {
     setCurrentPage(1);
-    fetchProperties();
   };
 
   const handleResetFilters = () => {
@@ -85,7 +87,7 @@ export default function Home() {
     setCurrentPage(1);
   };
 
-  const handleViewDetails = (property: Property) => {
+  const viewDetails = (property: Property) => {
     setSelectedProperty(property);
     setIsModalOpen(true);
   };
@@ -130,7 +132,7 @@ export default function Home() {
                     <PropertyCard
                       key={property.id}
                       property={property}
-                      onViewDetails={handleViewDetails}
+                      onViewDetails={viewDetails}
                     />
                   ))}
                 </div>

@@ -1,9 +1,10 @@
 import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 
+// TODO: Add validation for query params and proper error handling
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  
+
   const minPrice = searchParams.get('minPrice');
   const maxPrice = searchParams.get('maxPrice');
   const bedrooms = searchParams.get('bedrooms');
